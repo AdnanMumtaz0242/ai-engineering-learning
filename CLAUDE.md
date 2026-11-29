@@ -63,3 +63,49 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+---
+
+## Project conventions (SK ENF thermal / pyrolysis work)
+
+Applies to heat-transfer, M&H balance, sizing, CFD and plant-data work for the
+SK ENF chain: TGA → 5 L PGA → 40 L modular PGA → 1 TPD pilot → 60 TPD commercial.
+Where these rules and the general guidelines above disagree, the resolutions
+below take precedence.
+
+### Units
+- SI throughout (Pa, W, J, kg, m, s). Report temperatures in °C.
+- Absolute temperature is required inside σT⁴, ideal-gas ρ = pM/(RT),
+  β = 1/T_f, (T_b/T_w)^n property corrections and Arrhenius kinetics.
+  Compute those in K internally, label it, and report the result in °C.
+  Temperature *differences* (ΔT, LMTD) are identical in °C and K.
+- Vendor/plant units (kgf/cm², bar(g), kcal/h, Nm³/h) are converted at input
+  with the factor shown. For Nm³/h state the reference (0 °C, 101.325 kPa).
+
+### What "done" means for an engineering result
+These are part of the request, not extra features (overrides "Simplicity First"):
+1. Hand calculation first (Incropera / Kern / NPTEL, with equation number and
+   validity range); code must reproduce it (≤ 0.5 %).
+2. Step-by-step working, then an independent validation check
+   (energy-balance closure, order-of-magnitude, or second correlation).
+3. Max–Min bounds on every reported number, not a single point.
+   - Check that the Max and Min corner cases are physically consistent
+     (correlated inputs such as feed rate and moisture must not be stacked
+     independently).
+   - With > 3 uncertain inputs, also report a statistical spread
+     (root-sum-square or Monte Carlo) beside the Max–Min envelope.
+4. Variability: if the quantity changes during operation (heat-up,
+   devolatilisation peak, fouling, load swings), show the time-varying
+   behaviour. If a steady value is legitimate, say why in one line.
+5. Scale: state which scale the input data comes from and what anchors any
+   extrapolation.
+6. CAPEX only when sizing equipment for 1 TPD or 60 TPD, as an AACE
+   Class 5/4 estimate with its accuracy range and cost source.
+
+### Session efficiency
+- One mandatory stop gate: the hand calculation for a correlation not yet
+  implemented and tested. Otherwise state assumptions, label them, and proceed.
+- Reusable correlations live in a module with tests; one-off scenario scripts
+  or notebooks may stay single-use but must import those modules, never
+  re-implement a correlation inline.
+- Validity-range and regime checks are not "impossible scenarios": always keep them.
